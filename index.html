@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Trip Sync 🚀</title>
+
+    <!-- Date Picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</head>
+
+<body style="font-family: Arial; padding: 20px;">
+
+<h1>Trip Sync 🚀</h1>
+
+<!-- CREATE SESSION -->
+<button onclick="createSession()">Create Trip Link</button>
+
+<hr>
+
+<!-- JOIN -->
+<h2>Join</h2>
+<input id="name" placeholder="Your Name">
+<button onclick="join()">Join</button>
+
+<hr>
+
+<!-- DATE SELECTION -->
+<h2>Select Dates</h2>
+<input id="dates" placeholder="Pick multiple dates">
+
+<hr>
+
+<!-- PLACE SELECTION -->
+<h2>Select Places</h2>
+
+<button onclick="selectPlace('Goa')">Goa</button>
+<button onclick="selectPlace('Coorg')">Coorg</button>
+<button onclick="selectPlace('Ooty')">Ooty</button>
+<button onclick="selectPlace('Manali')">Manali</button>
+
+<p><b>Selected:</b> <span id="selectedPlaces"></span></p>
+
+<hr>
+
+<!-- SUBMIT -->
+<button onclick="submitPreferences()">Submit Preferences</button>
+
+<hr>
+
+<!-- INSIGHTS -->
+<h2>🔥 Group Trends</h2>
+<button onclick="getInsights()">Refresh</button>
+<pre id="insights"></pre>
+
+<hr>
+
+<!-- BEST PLAN -->
+<h2>🎯 Best Plan</h2>
+<button onclick="getPlan()">Get Best Plan</button>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+// get session_id from URL
+const params = new URLSearchParams(window.location.search);
+window.session_id = params.get("session_id");
+
+// initialize date picker
+flatpickr("#dates", {
+    mode: "multiple",
+    dateFormat: "Y-m-d"
+});
+
+// selected places
+let selectedPlaces = [];
+
+// CREATE SESSION
+async function createSession() {
+    let res = await fetch(`${API}/create-session`, { method: "POST" });
+    let data = await res.json();
+
+    alert("Share this link:\n\n" + data.link);
+}
+
+// JOIN SESSION
+async function join() {
+    if (!window.session_id) {
+        alert("Open the shared link with session_id!");
+        return;
+    }
+
+    let name = document.getElementById("name").value;
+
+    let res = await fetch(`${API}/join?name=${name}&session_id=${window.session_id}`, {
+        method: "POST"
+    });
+
+    let data = await res.json();
+    window.user_id = data.user_id;
+
+    alert("Joined successfully!");
+}
+
+// SELECT PLACE
+function selectPlace(place) {
+    if (!selectedPlaces.includes(place)) {
+        selectedPlaces.push(place);
+    }
+
+    document.getElementById("selectedPlaces").innerText =
+        selectedPlaces.join(", ");
+}
+
+// SUBMIT PREFERENCES
+async function submitPreferences() {
+    if (!window.user_id) {
+        alert("Join first!");
+        return;
+    }
+
+    let dates = document.getElementById("dates").value.split(",");
+
+    await fetch(`${API}/add-preference`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            user_id: window.user_id,
+            dates: dates,
+            places: selectedPlaces
+        })
+    });
+
+    alert("Preferences saved!");
+}
+
+// GET BEST PLAN
+async function getPlan() {
+    let res = await fetch(`${API}/best-plan/${window.session_id}`);
+    let data = await res.json();
+
+    alert(
+        "Best Plan:\n\n" +
+        "Place: " + data.place +
+        "\nDate: " + data.date +
+        "\nPeople: " + data.people
+    );
+}
+
+// GET INSIGHTS
+async function getInsights() {
+    let res = await fetch(`${API}/insights/${window.session_id}`);
+    let data = await res.json();
+
+    document.getElementById("insights").innerText =
+        data.map(d => `📍 ${d.place} → ${d.count} people`).join("\n");
+}
+</script>
+
+</body>
+</html>
