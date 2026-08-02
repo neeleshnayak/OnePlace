@@ -1,161 +1,603 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Trip Sync 🚀</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnePlace - Plan your trip together</title>
 
-    <!-- Date Picker -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<style>
+  :root {
+    --page:        #f9f9f7;
+    --surface:     #fcfcfb;
+    --text-1:      #0b0b0b;
+    --text-2:      #52514e;
+    --text-muted:  #898781;
+    --accent:      #2a78d6;
+    --accent-soft: #eaf1fc;
+    --border:      rgba(11,11,11,0.10);
+    --gridline:    #e1e0d9;
+    --good:        #006300;
+    --danger:      #d03b3b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page:        #0d0d0d;
+      --surface:     #1a1a19;
+      --text-1:      #ffffff;
+      --text-2:      #c3c2b7;
+      --text-muted:  #898781;
+      --accent:      #3987e5;
+      --accent-soft: #17263a;
+      --border:      rgba(255,255,255,0.10);
+      --gridline:    #2c2c2a;
+      --good:        #0ca30c;
+      --danger:      #e66767;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--text-1);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 80px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-size: 28px;
+    margin: 0 0 4px;
+  }
+
+  header p {
+    color: var(--text-2);
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .card h2 {
+    font-size: 16px;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hidden { display: none !important; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--page);
+    color: var(--text-1);
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  input[type="text"]:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  button:hover { opacity: 0.85; }
+  button:active { opacity: 0.7; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    width: 100%;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--page);
+    color: var(--text-1);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .chip.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .chip.removable {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip.removable button {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1;
+    color: inherit;
+    font-weight: 700;
+  }
+
+  .add-place-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .add-place-row input { margin-bottom: 0; }
+
+  .members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .member-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .link-box {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--page);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text-2);
+    word-break: break-all;
+  }
+
+  .link-box code { flex: 1; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-1);
+    color: var(--page);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .toast.show { opacity: 0.95; }
+
+  /* best plan result */
+  .best-plan {
+    text-align: center;
+  }
+
+  .best-plan .place {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+
+  .best-plan .meta {
+    color: var(--text-2);
+    font-size: 14px;
+  }
+
+  .best-plan .count {
+    color: var(--good);
+    font-weight: 600;
+  }
+
+  /* insights bar chart */
+  .bar-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 34px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .bar-row .label {
+    font-size: 13px;
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bar-track {
+    background: var(--gridline);
+    border-radius: 4px;
+    height: 16px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    background: var(--accent);
+    height: 100%;
+    border-radius: 4px;
+    min-width: 4px;
+  }
+
+  .bar-row .value {
+    font-size: 13px;
+    color: var(--text-1);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .empty-note {
+    color: var(--text-muted);
+    font-size: 13px;
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .row > button { flex: 1; }
+</style>
 </head>
 
-<body style="font-family: Arial; padding: 20px;">
+<body>
+<div class="app">
 
-<h1>Trip Sync 🚀</h1>
+  <header>
+    <h1>🧳 OnePlace</h1>
+    <p>Compile everyone's travel preferences into one plan.</p>
+  </header>
 
-<!-- CREATE SESSION -->
-<button onclick="createSession()">Create Trip Link</button>
+  <!-- LANDING: no trip yet -->
+  <div id="landing" class="card hidden">
+    <h2>Start a trip</h2>
+    <p style="color:var(--text-2); font-size:14px; margin-top:-8px;">
+      Create a link and share it with friends so everyone can add their preferred dates and places.
+    </p>
+    <button class="btn-primary" onclick="createSession()">Create Trip Link</button>
+  </div>
 
-<hr>
+  <!-- SHARE LINK (organizer, shown once a trip exists) -->
+  <div id="shareCard" class="card hidden">
+    <h2>🔗 Share this trip</h2>
+    <div class="link-box">
+      <code id="shareLink"></code>
+      <button class="btn-ghost" onclick="copyLink()">Copy</button>
+    </div>
+  </div>
 
-<!-- JOIN -->
-<h2>Join</h2>
-<input id="name" placeholder="Your Name">
-<button onclick="join()">Join</button>
+  <!-- JOIN -->
+  <div id="joinCard" class="card hidden">
+    <h2>👋 Join this trip</h2>
+    <label for="name">Your name</label>
+    <input type="text" id="name" placeholder="e.g. Priya">
+    <button class="btn-primary" onclick="join()">Join</button>
+  </div>
 
-<hr>
+  <!-- MEMBERS -->
+  <div id="membersCard" class="card hidden">
+    <h2>👥 Who's in</h2>
+    <div class="members" id="members"></div>
+  </div>
 
-<!-- DATE SELECTION -->
-<h2>Select Dates</h2>
-<input id="dates" placeholder="Pick multiple dates">
+  <!-- PREFERENCES -->
+  <div id="prefsCard" class="card hidden">
+    <h2>📅 Your preferred dates</h2>
+    <input type="text" id="dates" placeholder="Pick one or more dates">
 
-<hr>
+    <h2 style="margin-top:22px;">📍 Your preferred places</h2>
+    <div class="chip-row" id="placeChips">
+      <div class="chip" data-place="Goa" onclick="togglePlace('Goa')">Goa</div>
+      <div class="chip" data-place="Coorg" onclick="togglePlace('Coorg')">Coorg</div>
+      <div class="chip" data-place="Ooty" onclick="togglePlace('Ooty')">Ooty</div>
+      <div class="chip" data-place="Manali" onclick="togglePlace('Manali')">Manali</div>
+    </div>
+    <div class="add-place-row">
+      <input type="text" id="customPlace" placeholder="Add another place">
+      <button class="btn-ghost" onclick="addCustomPlace()">Add</button>
+    </div>
 
-<!-- PLACE SELECTION -->
-<h2>Select Places</h2>
+    <button class="btn-primary" style="margin-top:18px;" onclick="submitPreferences()">Submit Preferences</button>
+  </div>
 
-<button onclick="selectPlace('Goa')">Goa</button>
-<button onclick="selectPlace('Coorg')">Coorg</button>
-<button onclick="selectPlace('Ooty')">Ooty</button>
-<button onclick="selectPlace('Manali')">Manali</button>
+  <!-- RESULTS -->
+  <div id="resultsCard" class="card hidden">
+    <h2>🎯 Best plan so far</h2>
+    <div class="best-plan" id="bestPlan">
+      <p class="empty-note">No preferences submitted yet.</p>
+    </div>
 
-<p><b>Selected:</b> <span id="selectedPlaces"></span></p>
+    <h2 style="margin-top:24px;">🔥 Place popularity</h2>
+    <div id="insights"><p class="empty-note">No data yet.</p></div>
 
-<hr>
+    <button class="btn-ghost" style="width:100%; margin-top:14px;" onclick="refreshResults()">Refresh</button>
+  </div>
 
-<!-- SUBMIT -->
-<button onclick="submitPreferences()">Submit Preferences</button>
+</div>
 
-<hr>
-
-<!-- INSIGHTS -->
-<h2>🔥 Group Trends</h2>
-<button onclick="getInsights()">Refresh</button>
-<pre id="insights"></pre>
-
-<hr>
-
-<!-- BEST PLAN -->
-<h2>🎯 Best Plan</h2>
-<button onclick="getPlan()">Get Best Plan</button>
+<div class="toast" id="toast"></div>
 
 <script>
-// const API = "http://127.0.0.1:8000";
-const API = "https://oneplace-v0bf.onrender.com/";
+// ---- CONFIG -----------------------------------------------------------
+// Local dev hits the local API; anywhere else (e.g. your GitHub Pages URL)
+// hits your deployed Render backend. Replace the placeholder after deploying.
+const API = (location.hostname === "localhost" || location.hostname === "127.0.0.1")
+  ? "http://127.0.0.1:8000"
+  : "https://REPLACE-WITH-YOUR-RENDER-URL.onrender.com";
+// -------------------------------------------------------------------------
 
-// get session_id from URL
 const params = new URLSearchParams(window.location.search);
-window.session_id = params.get("session_id");
-
-// initialize date picker
-flatpickr("#dates", {
-    mode: "multiple",
-    dateFormat: "Y-m-d"
-});
-
-// selected places
+let sessionId = params.get("session_id");
+let userId = null;
+let userName = null;
 let selectedPlaces = [];
 
-// CREATE SESSION
+const el = (id) => document.getElementById(id);
+
+function showToast(msg) {
+  const t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+flatpickr("#dates", { mode: "multiple", dateFormat: "Y-m-d" });
+
+function setLink() {
+  const link = `${window.location.origin}${window.location.pathname}?session_id=${sessionId}`;
+  el("shareLink").textContent = link;
+  el("shareCard").classList.remove("hidden");
+  return link;
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(el("shareLink").textContent);
+  showToast("Link copied!");
+}
+
 async function createSession() {
-    let res = await fetch(`${API}/create-session`, { method: "POST" });
-    let data = await res.json();
+  const res = await fetch(`${API}/create-session`, { method: "POST" });
+  if (!res.ok) { showToast("Could not create trip. Try again."); return; }
+  const data = await res.json();
 
-    alert("Share this link:\n\n" + data.link);
+  sessionId = data.session_id;
+  const link = setLink();
+  window.history.replaceState({}, "", link);
+
+  el("landing").classList.add("hidden");
+  el("joinCard").classList.remove("hidden");
 }
 
-// JOIN SESSION
+function storageKey() {
+  return `oneplace:${sessionId}`;
+}
+
 async function join() {
-    if (!window.session_id) {
-        alert("Open the shared link with session_id!");
-        return;
-    }
+  const name = el("name").value.trim();
+  if (!name) { showToast("Enter your name first"); return; }
 
-    let name = document.getElementById("name").value;
+  const res = await fetch(`${API}/join`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, session_id: sessionId })
+  });
 
-    let res = await fetch(`${API}/join?name=${name}&session_id=${window.session_id}`, {
-        method: "POST"
-    });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    showToast(err.detail || "Could not join trip");
+    return;
+  }
 
-    let data = await res.json();
-    window.user_id = data.user_id;
+  const data = await res.json();
+  userId = data.user_id;
+  userName = data.name;
+  localStorage.setItem(storageKey(), JSON.stringify({ userId, userName }));
 
-    alert("Joined successfully!");
+  enterPlanner();
 }
 
-// SELECT PLACE
-function selectPlace(place) {
-    if (!selectedPlaces.includes(place)) {
-        selectedPlaces.push(place);
-    }
+function togglePlace(place) {
+  const chip = document.querySelector(`.chip[data-place="${CSS.escape(place)}"]`);
+  const idx = selectedPlaces.indexOf(place);
 
-    document.getElementById("selectedPlaces").innerText =
-        selectedPlaces.join(", ");
+  if (idx === -1) {
+    selectedPlaces.push(place);
+    if (chip) chip.classList.add("selected");
+  } else {
+    selectedPlaces.splice(idx, 1);
+    if (chip) chip.classList.remove("selected");
+  }
 }
 
-// SUBMIT PREFERENCES
+function addCustomPlace() {
+  const input = el("customPlace");
+  const place = input.value.trim();
+  if (!place) return;
+
+  if (!document.querySelector(`.chip[data-place="${CSS.escape(place)}"]`)) {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.dataset.place = place;
+    chip.textContent = place;
+    chip.onclick = () => togglePlace(place);
+    el("placeChips").appendChild(chip);
+  }
+
+  togglePlace(place);
+  input.value = "";
+}
+
 async function submitPreferences() {
-    if (!window.user_id) {
-        alert("Join first!");
-        return;
-    }
+  const rawDates = el("dates").value.split(",").map(d => d.trim()).filter(Boolean);
 
-    let dates = document.getElementById("dates").value.split(",");
+  if (!rawDates.length) { showToast("Pick at least one date"); return; }
+  if (!selectedPlaces.length) { showToast("Pick at least one place"); return; }
 
-    await fetch(`${API}/add-preference`, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-            user_id: window.user_id,
-            dates: dates,
-            places: selectedPlaces
-        })
-    });
+  const res = await fetch(`${API}/add-preference`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user_id: userId, dates: rawDates, places: selectedPlaces })
+  });
 
-    alert("Preferences saved!");
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    showToast(err.detail || "Could not save preferences");
+    return;
+  }
+
+  showToast("Preferences saved!");
+  refreshResults();
 }
 
-// GET BEST PLAN
-async function getPlan() {
-    let res = await fetch(`${API}/best-plan/${window.session_id}`);
-    let data = await res.json();
+async function refreshMembers() {
+  const res = await fetch(`${API}/members/${sessionId}`);
+  if (!res.ok) return;
+  const names = await res.json();
 
-    alert(
-        "Best Plan:\n\n" +
-        "Place: " + data.place +
-        "\nDate: " + data.date +
-        "\nPeople: " + data.people
-    );
+  el("members").innerHTML = names.map(n => `<div class="member-pill">${escapeHtml(n)}</div>`).join("");
+  el("membersCard").classList.remove("hidden");
 }
 
-// GET INSIGHTS
-async function getInsights() {
-    let res = await fetch(`${API}/insights/${window.session_id}`);
-    let data = await res.json();
+async function refreshResults() {
+  const [planRes, insightsRes] = await Promise.all([
+    fetch(`${API}/best-plan/${sessionId}`),
+    fetch(`${API}/insights/${sessionId}`)
+  ]);
 
-    document.getElementById("insights").innerText =
-        data.map(d => `📍 ${d.place} → ${d.count} people`).join("\n");
+  const plan = await planRes.json();
+  const insights = await insightsRes.json();
+
+  const bestPlan = el("bestPlan");
+  if (plan.place) {
+    bestPlan.innerHTML = `
+      <div class="place">📍 ${escapeHtml(plan.place)}</div>
+      <div class="meta">${escapeHtml(plan.date)} &middot; <span class="count">${plan.people} people</span> free that day</div>
+    `;
+  } else {
+    bestPlan.innerHTML = `<p class="empty-note">No preferences submitted yet.</p>`;
+  }
+
+  const insightsEl = el("insights");
+  if (insights.length) {
+    const max = Math.max(...insights.map(d => d.count));
+    insightsEl.innerHTML = insights.map(d => `
+      <div class="bar-row" title="${d.count} ${d.count === 1 ? 'person prefers' : 'people prefer'} ${escapeHtml(d.place)}">
+        <div class="label">${escapeHtml(d.place)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(4, (d.count / max) * 100)}%"></div></div>
+        <div class="value">${d.count}</div>
+      </div>
+    `).join("");
+  } else {
+    insightsEl.innerHTML = `<p class="empty-note">No data yet.</p>`;
+  }
+
+  refreshMembers();
 }
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function enterPlanner() {
+  el("joinCard").classList.add("hidden");
+  el("prefsCard").classList.remove("hidden");
+  el("resultsCard").classList.remove("hidden");
+  setLink();
+  refreshResults();
+}
+
+// ---- boot ---------------------------------------------------------------
+(function init() {
+  if (!sessionId) {
+    el("landing").classList.remove("hidden");
+    return;
+  }
+
+  const saved = JSON.parse(localStorage.getItem(storageKey()) || "null");
+  if (saved) {
+    userId = saved.userId;
+    userName = saved.userName;
+    enterPlanner();
+  } else {
+    setLink();
+    el("joinCard").classList.remove("hidden");
+  }
+})();
 </script>
 
 </body>
